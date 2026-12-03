@@ -15,6 +15,13 @@
 
 </div>
 
+<div align="center">
+
+<img width="1366" height="728" alt="image" src="https://github.com/user-attachments/assets/69684ac2-6352-436a-8c70-99b6b14ab7e3" />
+
+
+</div>
+
 ---
 
 ## 🎯 Зачем создана эта программа
