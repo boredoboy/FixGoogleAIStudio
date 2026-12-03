@@ -1,0 +1,44 @@
+{
+  "name": "ai-markdown-fixer",
+  "version": "1.0.0",
+  "description": "Offline viewer and Markdown fixer for huge AI Studio responses",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64 --publish never"
+  },
+  "dependencies": {
+    "highlight.js": "^11.10.0",
+    "marked": "^12.0.2"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.local.aimarkdownfixer",
+    "productName": "AI Markdown Fixer",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!.github/**",
+      "!README.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "AI-Markdown-Fixer.exe"
+    }
+  }
+}
