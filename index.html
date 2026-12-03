@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Markdown Fixer</title>
+  <style>
+    :root {
+      --bg: #191919;
+      --bg-panel: #1f1f1f;
+      --bg-header: #262729;
+      --bg-hover: #2f3134;
+      --border: #303236;
+      --text: #e3e3e3;
+      --text-muted: #9aa0a6;
+      --accent: #a8c7fa;
+      --accent-bg: rgba(168, 199, 250, 0.12);
+      --green: #81c995;
+      --warn: #fdd663;
+      --radius: 12px;
+      --mono: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Верхняя панель инструментов */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 15px;
+      color: #fff;
+      margin-right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn {
+      background: var(--bg-header);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-family: var(--sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #46494e;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: #233349;
+      border-color: #3b5880;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #2b405c;
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      border-color: #3c6e47 !important;
+      color: var(--green) !important;
+      background: rgba(129, 201, 149, 0.12) !important;
+    }
+
+    .spacer { flex: 1; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-header);
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .toggle-pill.active {
+      color: var(--accent);
+      border-color: #3b5880;
+      background: var(--accent-bg);
+    }
+
+    /* Рабочая область: слева сообщение, сбоку панель кодов */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .main-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px 60px;
+      scroll-behavior: smooth;
+    }
+
+    .content-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-head {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .sidebar-mini-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      background: var(--bg-header);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .side-card:hover {
+      border-color: #4b4f56;
+    }
+
+    .side-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .side-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: #fff;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .side-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lang-pill {
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-family: var(--mono);
+    }
+
+    .warn-pill {
+      background: rgba(253, 214, 99, 0.12);
+      border: 1px solid rgba(253, 214, 99, 0.35);
+      color: var(--warn);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+    }
+
+    .side-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .side-actions .btn {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .side-copy-btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .sidebar-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-panel);
+    }
+
+    .stats-line {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Стартовый экран */
+    .empty-state {
+      max-width: 640px;
+      margin: 70px auto;
+      background: var(--bg-panel);
+      border: 1.5px dashed #3b3e44;
+      border-radius: 16px;
+      padding: 42px 32px;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .empty-state p {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .empty-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Типографика Markdown как в Google AI Studio */
+    .prose {
+      line-height: 1.68;
+      color: var(--text);
+      font-size: 14.5px;
+    }
+
+    .prose h1, .prose h2, .prose h3, .prose h4 {
+      color: #fff;
+      margin: 22px 0 10px;
+      line-height: 1.35;
+    }
+
+    .prose h1 { font-size: 22px; }
+    .prose h2 { font-size: 18px; }
+    .prose h3 { font-size: 16px; }
+
+    .prose p { margin: 10px 0; }
+
+    .prose ul, .prose ol {
+      margin: 8px 0 12px;
+      padding-left: 22px;
+    }
+
+    .prose li { margin: 4px 0; }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+
+    .prose a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .prose a:hover { text-decoration: underline; }
+
+    .prose blockquote {
+      margin: 12px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 0 8px 8px 0;
+      color: #c8ccd0;
+    }
+
+    .prose code {
+      font-family: var(--mono);
+      font-size: 12.8px;
+      background: #282a2c;
+      border: 1px solid #35373b;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #e8eaed;
+    }
+
+    .prose pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .prose table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+
+    .prose th, .prose td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .prose th {
+      background: var(--bg-header);
+      color: #fff;
+    }
+
+    /* Карточка кода в стиле скриншота Google AI Studio */
+    .code-card {
+      margin: 16px 0 22px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .code-card.highlight-pulse {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.25);
+    }
+
+    .code-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .code-card.collapsed .code-card-head {
+      border-bottom: none;
+    }
+
+    .code-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .code-lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .code-filename {
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .code-lines-badge {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .code-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 5px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-family: var(--sans);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .icon-btn.copied {
+      color: var(--green);
+      background: rgba(129, 201, 149, 0.12);
+    }
+
+    .code-card-body {
+      overflow-x: auto;
+      padding: 14px 16px;
+      background: var(--bg-panel);
+    }
+
+    .code-card.collapsed .code-card-body {
+      display: none;
+    }
+
+    .code-card-body pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    .code-card-body code {
+      font-family: var(--mono);
+      color: #d4d4d4;
+    }
+
+    /* Подсветка синтаксиса (тёмная тема AI Studio / VS Code Dark) */
+    .hljs-keyword, .hljs-selector-tag, .hljs-meta .hljs-keyword { color: #ff7b72; }
+    .hljs-string, .hljs-meta .hljs-string, .hljs-regexp { color: #ce9178; }
+    .hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: #b5cea8; }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: #dcdcaa; }
+    .hljs-title.class_, .hljs-type, .hljs-built_in { color: #4ec9b0; }
+    .hljs-variable, .hljs-template-variable, .hljs-params { color: #9cdcfe; }
+    .hljs-attr, .hljs-attribute, .hljs-property { color: #9cdcfe; }
+    .hljs-comment, .hljs-quote { color: #6a9955; font-style: italic; }
+    .hljs-operator, .hljs-punctuation { color: #d4d4d4; }
+    .hljs-tag { color: #569cd6; }
+    .hljs-name { color: #569cd6; }
+    .hljs-addition { color: #81c995; background: rgba(129, 201, 149, 0.1); }
+    .hljs-deletion { color: #f28b82; background: rgba(242, 139, 130, 0.1); }
+
+    /* Модалка исходника */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 900px;
+      height: 82vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .modal textarea {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: none;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+    }
+
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-header);
+    }
+
+    /* Drag & Drop оверлей */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 25, 25, 0.88);
+      border: 3px dashed var(--accent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .drop-overlay.active { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2b2d30;
+      border: 1px solid #45484e;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 300;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #37393d; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4c4f55; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        AI Markdown Fixer
+      </div>
+      <button class="btn btn-primary" id="btnPaste">📋 Вставить из буфера (Ctrl+V)</button>
+      <button class="btn" id="btnAppend" disabled title="Доклеить продолжение ответа снизу">➕ Доклеить снизу</button>
+      <button class="btn" id="btnOpenFile">📂 Открыть файл</button>
+      <button class="btn" id="btnEditRaw">📝 Исходник</button>
+      <button class="btn" id="btnCopyFixedMd" disabled>📋 Починенный Markdown</button>
+      <div class="spacer"></div>
+      <div class="toggle-pill active" id="toggleSmartRepair" title="Автоматически чинит вложенные ```, оборванные блоки и забытые закрытия">
+        🔧 Умная починка: ВКЛ
+      </div>
+      <button class="btn" id="btnClear" disabled>🗑 Очистить</button>
+    </div>
+
+    <div class="workspace">
+      <div class="main-pane" id="mainPane">
+        <div class="content-wrap" id="contentWrap">
+          <div class="empty-state">
+            <h2>Вставь огромное сообщение из Google AI Studio</h2>
+            <p>
+              Нажми в AI Studio <b>три точки → Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
+              или перетащи сюда <code>.txt</code> / <code>.md</code> файл.<br><br>
+              Программа разберёт текст любого размера, починит сломанные блоки кода и вынесет каждый файл в боковую панель для копирования в один клик.
+            </p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="btnEmptyPaste">📋 Вставить из буфера</button>
+              <button class="btn" id="btnEmptyOpen">📂 Открыть файл</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title-row">
+            <span class="sidebar-title" id="sidebarTitle">Коды в ответе (0)</span>
+            <div class="sidebar-mini-btns">
+              <button class="mini-btn" id="btnCollapseAll" title="Свернуть все блоки">Свернуть</button>
+              <button class="mini-btn" id="btnExpandAll" title="Развернуть все блоки">Развернуть</button>
+            </div>
+          </div>
+          <input class="search-input" id="searchInput" type="text" placeholder="Фильтр по файлу или языку..." />
+        </div>
+
+        <div class="sidebar-list" id="sidebarList">
+          <div style="color: var(--text-muted); font-size: 12.5px; text-align: center; padding: 28px 12px;">
+            После вставки текста здесь появятся все найденные блоки кода с кнопками копирования.
+          </div>
+        </div>
+
+        <div class="sidebar-foot">
+          <button class="btn btn-primary" id="btnSaveAll" disabled style="width: 100%; justify-content: center;">
+            📁 Сохранить все файлы в папку
+          </button>
+          <div class="stats-line" id="statsLine">Ожидание текста...</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rawModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Исходный Markdown</span>
+        <button class="mini-btn" id="btnCloseModal">✕ Закрыть</button>
+      </div>
+      <textarea id="rawTextarea" spellcheck="false" placeholder="Вставьте или отредактируйте исходный Markdown здесь..."></textarea>
+      <div class="modal-foot">
+        <button class="btn" id="btnModalCancel">Отмена</button>
+        <button class="btn btn-primary" id="btnModalApply">Применить и разобрать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay">Отпустите файл (.txt / .md) для разбора</div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      rawText: '',
+      smartRepair: true,
+      parsed: null,
+      filter: '',
+      collapsed: new Set(),
+    };
+
+    const el = {
+      contentWrap: document.getElementById('contentWrap'),
+      mainPane: document.getElementById('mainPane'),
+      sidebarList: document.getElementById('sidebarList'),
+      sidebarTitle: document.getElementById('sidebarTitle'),
+      statsLine: document.getElementById('statsLine'),
+      searchInput: document.getElementById('searchInput'),
+      btnPaste: document.getElementById('btnPaste'),
+      btnAppend: document.getElementById('btnAppend'),
+      btnOpenFile: document.getElementById('btnOpenFile'),
+      btnEditRaw: document.getElementById('btnEditRaw'),
+      btnCopyFixedMd: document.getElementById('btnCopyFixedMd'),
+      btnClear: document.getElementById('btnClear'),
+      btnSaveAll: document.getElementById('btnSaveAll'),
+      btnCollapseAll: document.getElementById('btnCollapseAll'),
+      btnExpandAll: document.getElementById('btnExpandAll'),
+      toggleSmartRepair: document.getElementById('toggleSmartRepair'),
+      rawModal: document.getElementById('rawModal'),
+      rawTextarea: document.getElementById('rawTextarea'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+      btnModalCancel: document.getElementById('btnModalCancel'),
+      btnModalApply: document.getElementById('btnModalApply'),
+      dropOverlay: document.getElementById('dropOverlay'),
+      toast: document.getElementById('toast'),
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadMarkdownText(text, { append = false } = {}) {
+      const incoming = String(text || '');
+      if (!incoming.trim()) {
+        showToast('Буфер обмена пустой');
+        return;
+      }
+
+      if (append && state.rawText.trim()) {
+        state.rawText = state.rawText.replace(/\s+$/, '') + '\n\n' + incoming.replace(/^\s+/, '');
+      } else {
+        state.rawText = incoming;
+        state.collapsed.clear();
+      }
+
+      await reprocess();
+      if (append) {
+        showToast('Продолжение добавлено и переразобрано');
+      }
+    }
+
+    async function reprocess() {
+      if (!state.rawText.trim()) {
+        state.parsed = null;
+        renderEmpty();
+        return;
+      }
+
+      const parsed = await window.appApi.processMarkdown(state.rawText, {
+        smartRepair: state.smartRepair,
+      });
+      state.parsed = parsed;
+      renderAll();
+    }
+
+    function renderEmpty() {
+      el.btnAppend.disabled = true;
+      el.btnCopyFixedMd.disabled = true;
+      el.btnClear.disabled = true;
+      el.btnSaveAll.disabled = true;
+      el.sidebarTitle.textContent = 'Коды в ответе (0)';
+      el.statsLine.textContent = 'Ожидание текста...';
+      el.sidebarList.innerHTML = `
+        <div style="color: var(--text-muted); font-size: 12.5px; text-align: center; padding: 28px 12px;">
+          После вставки текста здесь появятся все найденные блоки кода с кнопками копирования.
+        </div>`;
+      el.contentWrap.innerHTML = `
+        <div class="empty-state">
+          <h2>Вставь огромное сообщение из Google AI Studio</h2>
+          <p>
+            Нажми в AI Studio <b>три точки → Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
+            или перетащи сюда <code>.txt</code> / <code>.md</code> файл.<br><br>
+            Программа разберёт текст любого размера, починит сломанные блоки кода и вынесет каждый файл в боковую панель для копирования в один клик.
+          </p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" onclick="triggerPaste()">📋 Вставить из буфера</button>
+            <button class="btn" onclick="triggerOpenFile()">📂 Открыть файл</button>
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      const { segments, blocks, stats } = state.parsed;
+      el.btnAppend.disabled = false;
+      el.btnCopyFixedMd.disabled = false;
+      el.btnClear.disabled = false;
+      el.btnSaveAll.disabled = blocks.length === 0;
+
+      // Рендерим левую часть (текст + карточки кода)
+      const frag = document.createDocumentFragment();
+
+      for (const seg of segments) {
+        if (seg.type === 'prose') {
+          const div = document.createElement('div');
+          div.className = 'prose';
+          div.innerHTML = seg.html;
+          frag.appendChild(div);
+        } else {
+          const b = blocks[seg.blockIndex];
+          const isCollapsed = state.collapsed.has(b.id);
+          const card = document.createElement('div');
+          card.className = 'code-card' + (isCollapsed ? ' collapsed' : '');
+          card.id = `code-block-${b.id}`;
+
+          const langLabel = escapeHtml(b.lang);
+          const fnameHtml = b.filename
+            ? `<span class="code-filename" title="${escapeHtml(b.filename)}">${escapeHtml(b.filename)}</span>`
+            : `<span class="code-filename" style="opacity:0.6;">Блок #${b.id}</span>`;
+          const warnHtml = b.autoClosed
+            ? `<span class="warn-pill" title="${escapeHtml(b.repairedNote || 'Починено автоматически')}">Починено</span>`
+            : '';
+
+          card.innerHTML = `
+            <div class="code-card-head">
+              <div class="code-card-left">
+                <span class="code-lang-badge">&lt;&gt; ${langLabel}</span>
+                ${fnameHtml}
+                <span class="code-lines-badge">${b.lineCount.toLocaleString('ru-RU')} строк</span>
+                ${warnHtml}
+              </div>
+              <div class="code-card-actions">
+                <button class="icon-btn" data-action="save" data-idx="${seg.blockIndex}" title="Сохранить как файл">💾 Скачать</button>
+                <button class="icon-btn" data-action="copy" data-idx="${seg.blockIndex}" title="Копировать только этот код">📋 Копировать</button>
+                <button class="icon-btn" data-action="toggle" data-id="${b.id}" title="Свернуть / развернуть">${isCollapsed ? '⌄' : '⌃'}</button>
+              </div>
+            </div>
+            <div class="code-card-body">
+              <pre><code>${b.highlightedHtml}</code></pre>
+            </div>
+          `;
+          frag.appendChild(card);
+        }
+      }
+
+      el.contentWrap.innerHTML = '';
+      el.contentWrap.appendChild(frag);
+
+      // Статистика
+      const repairTxt = stats.repairsCount > 0 ? ` · починок: ${stats.repairsCount}` : '';
+      el.statsLine.textContent = `${stats.chars.toLocaleString('ru-RU')} симв. · ${stats.lines.toLocaleString('ru-RU')} строк · ${stats.blockCount} блок(ов)${repairTxt}`;
+
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      if (!state.parsed) return;
+      const blocks = state.parsed.blocks;
+      el.sidebarTitle.textContent = `Коды в ответе (${blocks.length})`;
+
+      const q = state.filter.trim().toLowerCase();
+      const filtered = blocks
+        .map((b, idx) => ({ b, idx }))
+        .filter(({ b }) => {
+          if (!q) return true;
+          return (
+            (b.filename || '').toLowerCase().includes(q) ||
+            (b.lang || '').toLowerCase().includes(q) ||
+            `блок #${b.id}`.includes(q)
+          );
+        });
+
+      if (filtered.length === 0) {
+        el.sidebarList.innerHTML = `
+          <div style="color: var(--text-muted); font-size: 12.5px; text-align: center; padding: 28px 12px;">
+            ${blocks.length === 0 ? 'В этом сообщении нет блоков кода.' : 'Ничего не найдено по фильтру.'}
+          </div>`;
+        return;
+      }
+
+      const listFrag = document.createDocumentFragment();
+      for (const { b, idx } of filtered) {
+        const card = document.createElement('div');
+        card.className = 'side-card';
+        const title = b.filename || `Фрагмент кода #${b.id}`;
+        const warn = b.autoClosed ? `<span class="warn-pill">починен</span>` : '';
+        card.innerHTML = `
+          <div class="side-card-top">
+            <div class="side-name">${b.id}. ${escapeHtml(title)}</div>
+          </div>
+          <div class="side-meta">
+            <span class="lang-pill">${escapeHtml(b.lang)}</span>
+            <span>${b.lineCount.toLocaleString('ru-RU')} строк</span>
+            ${warn}
+          </div>
+          <div class="side-actions">
+            <button class="btn side-copy-btn" data-side-copy="${idx}">📋 Копировать</button>
+            <button class="btn" data-side-jump="${b.id}" title="Перейти к блоку в тексте">↗</button>
+            <button class="btn" data-side-save="${idx}" title="Сохранить файл">💾</button>
+          </div>
+        `;
+        listFrag.appendChild(card);
+      }
+
+      el.sidebarList.innerHTML = '';
+      el.sidebarList.appendChild(listFrag);
+    }
+
+    async function copyBlock(idx, btnEl) {
+      const b = state.parsed?.blocks?.[idx];
+      if (!b) return;
+      await window.appApi.writeClipboard(b.code);
+      showToast(`Скопировано: ${b.filename || 'Блок #' + b.id} (${b.lineCount} строк)`);
+
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = '✓ Скопировано';
+        btnEl.classList.add('copied', 'btn-success');
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('copied', 'btn-success');
+        }, 1400);
+      }
+    }
+
+    async function saveBlock(idx) {
+      const b = state.parsed?.blocks?.[idx];
+      if (!b) return;
+      const res = await window.appApi.saveSingleFile({
+        defaultName: b.filename,
+        lang: b.lang,
+        content: b.code,
+      });
+      if (res?.saved) {
+        showToast('Файл сохранён');
+      }
+    }
+
+    async function triggerPaste() {
+      const txt = await window.appApi.readClipboard();
+      await loadMarkdownText(txt, { append: false });
+    }
+
+    async function triggerOpenFile() {
+      const res = await window.appApi.openFile();
+      if (res?.content != null) {
+        await loadMarkdownText(res.content, { append: false });
+        showToast(`Открыт файл: ${res.fileName}`);
+      }
+    }
+
+    window.triggerPaste = triggerPaste;
+    window.triggerOpenFile = triggerOpenFile;
+
+    // Обработка кликов по карточкам кода
+    el.contentWrap.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'copy') {
+        await copyBlock(Number(btn.dataset.idx), btn);
+      } else if (action === 'save') {
+        await saveBlock(Number(btn.dataset.idx));
+      } else if (action === 'toggle') {
+        const id = Number(btn.dataset.id);
+        const card = document.getElementById(`code-block-${id}`);
+        if (state.collapsed.has(id)) {
+          state.collapsed.delete(id);
+          card?.classList.remove('collapsed');
+          btn.textContent = '⌃';
+        } else {
+          state.collapsed.add(id);
+          card?.classList.add('collapsed');
+          btn.textContent = '⌄';
+        }
+      }
+    });
+
+    // Обработка кликов в боковой панели
+    el.sidebarList.addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('button[data-side-copy]');
+      if (copyBtn) {
+        await copyBlock(Number(copyBtn.dataset.sideCopy), copyBtn);
+        return;
+      }
+
+      const saveBtn = e.target.closest('button[data-side-save]');
+      if (saveBtn) {
+        await saveBlock(Number(saveBtn.dataset.sideSave));
+        return;
+      }
+
+      const jumpBtn = e.target.closest('button[data-side-jump]');
+      if (jumpBtn) {
+        const id = Number(jumpBtn.dataset.sideJump);
+        const card = document.getElementById(`code-block-${id}`);
+        if (card) {
+          if (state.collapsed.has(id)) {
+            state.collapsed.delete(id);
+            card.classList.remove('collapsed');
+            const toggleBtn = card.querySelector('button[data-action="toggle"]');
+            if (toggleBtn) toggleBtn.textContent = '⌃';
+          }
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.classList.add('highlight-pulse');
+          setTimeout(() => card.classList.remove('highlight-pulse'), 1100);
+        }
+      }
+    });
+
+    // Кнопки верхней панели
+    el.btnPaste.addEventListener('click', triggerPaste);
+    el.btnOpenFile.addEventListener('click', triggerOpenFile);
+    document.getElementById('btnEmptyPaste')?.addEventListener('click', triggerPaste);
+    document.getElementById('btnEmptyOpen')?.addEventListener('click', triggerOpenFile);
+
+    el.btnAppend.addEventListener('click', async () => {
+      const txt = await window.appApi.readClipboard();
+      await loadMarkdownText(txt, { append: true });
+    });
+
+    el.btnCopyFixedMd.addEventListener('click', async () => {
+      if (!state.parsed) return;
+      await window.appApi.writeClipboard(state.parsed.repairedMarkdown);
+      showToast('Починенный Markdown скопирован в буфер');
+    });
+
+    el.btnClear.addEventListener('click', () => {
+      state.rawText = '';
+      state.parsed = null;
+      state.collapsed.clear();
+      renderEmpty();
+    });
+
+    el.toggleSmartRepair.addEventListener('click', async () => {
+      state.smartRepair = !state.smartRepair;
+      el.toggleSmartRepair.classList.toggle('active', state.smartRepair);
+      el.toggleSmartRepair.textContent = state.smartRepair
+        ? '🔧 Умная починка: ВКЛ'
+        : '🔧 Умная починка: ВЫКЛ';
+      await reprocess();
+    });
+
+    el.btnCollapseAll.addEventListener('click', () => {
+      if (!state.parsed) return;
+      for (const b of state.parsed.blocks) state.collapsed.add(b.id);
+      renderAll();
+    });
+
+    el.btnExpandAll.addEventListener('click', () => {
+      state.collapsed.clear();
+      renderAll();
+    });
+
+    el.searchInput.addEventListener('input', (e) => {
+      state.filter = e.target.value;
+      renderSidebar();
+    });
+
+    el.btnSaveAll.addEventListener('click', async () => {
+      if (!state.parsed?.blocks?.length) return;
+      const res = await window.appApi.saveAllFiles(state.parsed.blocks);
+      if (res?.saved) {
+        showToast(`Сохранено файлов: ${res.savedCount}`);
+      }
+    });
+
+    // Модальное окно редактирования исходника
+    const closeModal = () => el.rawModal.classList.remove('open');
+    el.btnEditRaw.addEventListener('click', () => {
+      el.rawTextarea.value = state.rawText;
+      el.rawModal.classList.add('open');
+      el.rawTextarea.focus();
+    });
+    el.btnCloseModal.addEventListener('click', closeModal);
+    el.btnModalCancel.addEventListener('click', closeModal);
+    el.btnModalApply.addEventListener('click', async () => {
+      const val = el.rawTextarea.value;
+      closeModal();
+      state.rawText = val;
+      state.collapsed.clear();
+      await reprocess();
+    });
+
+    // Глобальная вставка по Ctrl+V из любого места окна
+    window.addEventListener('paste', async (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+      const text = e.clipboardData?.getData('text/plain');
+      if (text) {
+        e.preventDefault();
+        await loadMarkdownText(text, { append: false });
+      }
+    });
+
+    // Drag & Drop файлов
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      el.dropOverlay.classList.add('active');
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        el.dropOverlay.classList.remove('active');
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      el.dropOverlay.classList.remove('active');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const content = await file.text();
+      await loadMarkdownText(content, { append: false });
+      showToast(`Загружен файл: ${file.name}`);
+    });
+  </script>
+</body>
+</html>
