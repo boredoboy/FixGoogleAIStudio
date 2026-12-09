@@ -7,4 +7,6 @@ contextBridge.exposeInMainWorld('appApi', {
   openFile: () => ipcRenderer.invoke('open-file'),
   saveSingleFile: (payload) => ipcRenderer.invoke('save-single-file', payload),
   saveAllFiles: (blocks) => ipcRenderer.invoke('save-all-files', blocks),
+  openFolder: (dirPath) => ipcRenderer.invoke('open-folder', dirPath),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
 });

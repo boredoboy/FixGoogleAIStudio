@@ -1,7 +1,8 @@
 {
   "name": "ai-markdown-fixer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline viewer and Markdown fixer for huge AI Studio responses",
+  "author": "Dihant (@DihantOfficial)",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
