@@ -40,6 +40,22 @@
       height: 100vh;
     }
 
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    svg.ico-sm {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
     /* Верхняя панель инструментов */
     .topbar {
       display: flex;
@@ -693,16 +709,35 @@
         <span class="brand-dot"></span>
         AI Markdown Fixer
       </div>
-      <button class="btn btn-primary" id="btnPaste">������ Вставить из буфера (Ctrl+V)</button>
-      <button class="btn" id="btnAppend" disabled title="Доклеить продолжение ответа снизу">➕ Доклеить снизу</button>
-      <button class="btn" id="btnOpenFile">������ Открыть файл</button>
-      <button class="btn" id="btnEditRaw">������ Исходник</button>
-      <button class="btn" id="btnCopyFixedMd" disabled>������ Починенный Markdown</button>
+      <button class="btn btn-primary" id="btnPaste">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        Вставить из буфера (Ctrl+V)
+      </button>
+      <button class="btn" id="btnAppend" disabled title="Доклеить продолжение ответа снизу">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Доклеить снизу
+      </button>
+      <button class="btn" id="btnOpenFile">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Открыть файл
+      </button>
+      <button class="btn" id="btnEditRaw">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Исходник
+      </button>
+      <button class="btn" id="btnCopyFixedMd" disabled>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Починенный Markdown
+      </button>
       <div class="spacer"></div>
       <div class="toggle-pill active" id="toggleSmartRepair" title="Автоматически чинит вложенные ```, оборванные блоки и забытые закрытия">
-        ������ Умная починка: ВКЛ
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>Умная починка: ВКЛ</span>
       </div>
-      <button class="btn" id="btnClear" disabled>������ Очистить</button>
+      <button class="btn" id="btnClear" disabled>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Очистить
+      </button>
     </div>
 
     <div class="workspace">
@@ -711,13 +746,19 @@
           <div class="empty-state">
             <h2>Вставь огромное сообщение из Google AI Studio</h2>
             <p>
-              Нажми в AI Studio <b>три точки → Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
+              Нажми в AI Studio <b>три точки -> Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
               или перетащи сюда <code>.txt</code> / <code>.md</code> файл.<br><br>
               Программа сама определит языки (Python, JS, Godot GDScript, HTML, C#, Rust и др.), подтянет имена с папками и разложит всё прямо в папку твоего проекта для GitHub Desktop.
             </p>
             <div class="empty-actions">
-              <button class="btn btn-primary" id="btnEmptyPaste">������ Вставить из буфера</button>
-              <button class="btn" id="btnEmptyOpen">������ Открыть файл</button>
+              <button class="btn btn-primary" id="btnEmptyPaste">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                Вставить из буфера
+              </button>
+              <button class="btn" id="btnEmptyOpen">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                Открыть файл
+              </button>
             </div>
           </div>
         </div>
@@ -746,9 +787,12 @@
         <div class="sidebar-foot">
           <div class="save-row">
             <button class="btn btn-primary" id="btnSaveAll" disabled style="flex: 1; justify-content: center;">
-              ������ Сохранить все файлы в папку
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>Сохранить все файлы в папку</span>
             </button>
-            <button class="btn" id="btnOpenSavedDir" style="display:none;" title="Открыть папку, куда сохранились файлы">������</button>
+            <button class="btn" id="btnOpenSavedDir" style="display:none;" title="Открыть папку, куда сохранились файлы">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><path d="m15 14-3 3-3-3"/></svg>
+            </button>
           </div>
           <div class="stats-line" id="statsLine">Ожидание текста...</div>
 
@@ -759,7 +803,7 @@
               </svg>
               <span>Telegram: <b>@DihantOfficial</b></span>
             </span>
-            <span class="tg-arrow">↗</span>
+            <span class="tg-arrow">&#8599;</span>
           </a>
         </div>
       </aside>
@@ -770,7 +814,7 @@
     <div class="modal">
       <div class="modal-head">
         <span>Исходный Markdown</span>
-        <button class="mini-btn" id="btnCloseModal">✕ Закрыть</button>
+        <button class="mini-btn" id="btnCloseModal">&#10005; Закрыть</button>
       </div>
       <textarea id="rawTextarea" spellcheck="false" placeholder="Вставьте или отредактируйте исходный Markdown здесь..."></textarea>
       <div class="modal-foot">
@@ -785,6 +829,14 @@
 
   <script>
     const SHELL_LANGS = new Set(['bash', 'sh', 'zsh', 'fish', 'shell', 'powershell', 'ps1', 'bat', 'cmd', 'text']);
+
+    const ICO_COPY = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const ICO_SAVE = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const ICO_FOLDER = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    const ICO_CLIP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>';
+    const ICO_WRENCH = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    const ICO_UP = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+    const ICO_DOWN = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
     const state = {
       rawText: '',
@@ -845,14 +897,15 @@
     function updateSaveAllButtonLabel() {
       if (!state.parsed || state.parsed.blocks.length === 0) {
         el.btnSaveAll.disabled = true;
-        el.btnSaveAll.textContent = '������ Сохранить все файлы в папку';
+        el.btnSaveAll.innerHTML = `${ICO_FOLDER}<span>Сохранить все файлы в папку</span>`;
         return;
       }
       const count = state.parsed.blocks.filter((b) => state.selected.has(b.id)).length;
       el.btnSaveAll.disabled = count === 0;
-      el.btnSaveAll.textContent = count === state.parsed.blocks.length
-        ? `������ Сохранить все файлы (${count})`
-        : `������ Сохранить выбранные (${count})`;
+      const label = count === state.parsed.blocks.length
+        ? `Сохранить все файлы (${count})`
+        : `Сохранить выбранные (${count})`;
+      el.btnSaveAll.innerHTML = `${ICO_FOLDER}<span>${label}</span>`;
     }
 
     async function loadMarkdownText(text, { append = false } = {}) {
@@ -912,13 +965,13 @@
         <div class="empty-state">
           <h2>Вставь огромное сообщение из Google AI Studio</h2>
           <p>
-            Нажми в AI Studio <b>три точки → Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
+            Нажми в AI Studio <b>три точки -> Copy as markdown</b>, затем нажми <b>Ctrl+V</b> прямо в этом окне
             или перетащи сюда <code>.txt</code> / <code>.md</code> файл.<br><br>
             Программа сама определит языки (Python, JS, Godot GDScript, HTML, C#, Rust и др.), подтянет имена с папками и разложит всё прямо в папку твоего проекта для GitHub Desktop.
           </p>
           <div class="empty-actions">
-            <button class="btn btn-primary" onclick="triggerPaste()">������ Вставить из буфера</button>
-            <button class="btn" onclick="triggerOpenFile()">������ Открыть файл</button>
+            <button class="btn btn-primary" onclick="triggerPaste()">${ICO_CLIP} Вставить из буфера</button>
+            <button class="btn" onclick="triggerOpenFile()">${ICO_FOLDER} Открыть файл</button>
           </div>
         </div>`;
     }
@@ -959,9 +1012,9 @@
                 ${warnHtml}
               </div>
               <div class="code-card-actions">
-                <button class="icon-btn" data-action="save" data-idx="${seg.blockIndex}" title="Сохранить как файл">������ Скачать</button>
-                <button class="icon-btn" data-action="copy" data-idx="${seg.blockIndex}" title="Копировать только этот код">������ Копировать</button>
-                <button class="icon-btn" data-action="toggle" data-id="${b.id}" title="Свернуть / развернуть">${isCollapsed ? '⌄' : '⌃'}</button>
+                <button class="icon-btn" data-action="save" data-idx="${seg.blockIndex}" title="Сохранить как файл">${ICO_SAVE} Скачать</button>
+                <button class="icon-btn" data-action="copy" data-idx="${seg.blockIndex}" title="Копировать только этот код">${ICO_COPY} Копировать</button>
+                <button class="icon-btn" data-action="toggle" data-id="${b.id}" title="Свернуть / развернуть">${isCollapsed ? ICO_DOWN : ICO_UP}</button>
               </div>
             </div>
             <div class="code-card-body">
@@ -1030,9 +1083,9 @@
             ${warn}
           </div>
           <div class="side-actions">
-            <button class="btn side-copy-btn" data-side-copy="${idx}">������ Копировать</button>
-            <button class="btn" data-side-jump="${b.id}" title="Перейти к блоку в тексте">↗</button>
-            <button class="btn" data-side-save="${idx}" title="Сохранить этот файл">������</button>
+            <button class="btn side-copy-btn" data-side-copy="${idx}">${ICO_COPY} Копировать</button>
+            <button class="btn" data-side-jump="${b.id}" title="Перейти к блоку в тексте">&#8599;</button>
+            <button class="btn" data-side-save="${idx}" title="Сохранить этот файл">${ICO_SAVE}</button>
           </div>
         `;
         listFrag.appendChild(card);
@@ -1049,11 +1102,11 @@
       showToast(`Скопировано: ${b.suggestedPath || b.filename || 'Блок #' + b.id} (${b.lineCount} строк)`);
 
       if (btnEl) {
-        const orig = btnEl.textContent;
+        const origHtml = btnEl.innerHTML;
         btnEl.textContent = '✓ Скопировано';
         btnEl.classList.add('copied', 'btn-success');
         setTimeout(() => {
-          btnEl.textContent = orig;
+          btnEl.innerHTML = origHtml;
           btnEl.classList.remove('copied', 'btn-success');
         }, 1400);
       }
@@ -1104,11 +1157,11 @@
         if (state.collapsed.has(id)) {
           state.collapsed.delete(id);
           card?.classList.remove('collapsed');
-          btn.textContent = '⌃';
+          btn.innerHTML = ICO_UP;
         } else {
           state.collapsed.add(id);
           card?.classList.add('collapsed');
-          btn.textContent = '⌄';
+          btn.innerHTML = ICO_DOWN;
         }
       }
     });
@@ -1165,7 +1218,7 @@
             state.collapsed.delete(id);
             card.classList.remove('collapsed');
             const toggleBtn = card.querySelector('button[data-action="toggle"]');
-            if (toggleBtn) toggleBtn.textContent = '⌃';
+            if (toggleBtn) toggleBtn.innerHTML = ICO_UP;
           }
           card.scrollIntoView({ behavior: 'smooth', block: 'start' });
           card.classList.add('highlight-pulse');
@@ -1202,9 +1255,7 @@
     el.toggleSmartRepair.addEventListener('click', async () => {
       state.smartRepair = !state.smartRepair;
       el.toggleSmartRepair.classList.toggle('active', state.smartRepair);
-      el.toggleSmartRepair.textContent = state.smartRepair
-        ? '������ Умная починка: ВКЛ'
-        : '������ Умная починка: ВЫКЛ';
+      el.toggleSmartRepair.innerHTML = `${ICO_WRENCH}<span>${state.smartRepair ? 'Умная починка: ВКЛ' : 'Умная починка: ВЫКЛ'}</span>`;
       await reprocess(false);
     });
 
@@ -1218,7 +1269,6 @@
     el.btnSkipShell.addEventListener('click', () => {
       if (!state.parsed) return;
       for (const b of state.parsed.blocks) {
-        // Снимаем галочку с bash/терминала, если у блока нет явного пути файла (например script.sh остаётся)
         if (SHELL_LANGS.has((b.lang || '').toLowerCase()) && !b.filename) {
           state.selected.delete(b.id);
         }
